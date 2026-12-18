@@ -32,7 +32,7 @@ article{border-top:1px solid #e3ebe5;padding:5px 0}
 .row span,.pin{flex:none;background:#09634e;color:white;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font:bold 14px system-ui}
 .row small{margin-left:auto;white-space:nowrap;font-size:14px}
 .active{border:0;border-radius:16px;background:#e6f4ea;padding:5px 9px 12px;margin-bottom:6px}
-.active span,.selected{background:#ffca65;color:#103e36}
+.active .row span,.selected{background:#ffca65;color:#103e36}
 .route{background:white;border-radius:10px;padding:10px;text-decoration:none;font-size:14px}
 .pin{box-shadow:0 2px 6px #14322b55;border:3px solid white;width:36px;height:36px}
 .selected{transform:scale(1.2)}
@@ -45,3 +45,11 @@ article{background:white}h1{margin-top:12px}#info{font-size:13px}
 }
 .leaflet-tile-pane{filter:saturate(.6) contrast(.94) brightness(1.03)}
 .leaflet-control-attribution a{display:inline}
+.hours{font-size:13px;color:#425f56;padding:0 6px 10px 46px;line-height:1.55}
+.hours summary,.hours a{color:#075b49;cursor:pointer;font-weight:600;margin-top:6px}
+.hours a{display:inline-block;text-decoration:underline;text-underline-offset:3px}
+.hours ul{margin:6px 0;padding:0;font-variant-numeric:tabular-nums}
+.hours li{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.hours .today{color:#103e36;font-weight:750}
+.row{padding-bottom:6px}
+@media(max-width:400px){.active .hours{padding-left:6px}}

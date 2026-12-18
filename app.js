@@ -9,13 +9,52 @@ const pins=L.layerGroup().addTo(map);
 const input=$('input'), statusLine=$('#status'), results=$('#results');
 let generation=0, origin, nearby, caption;
 
+const days=['Maanantai','Tiistai','Keskiviikko','Torstai','Perjantai','Lauantai','Sunnuntai'];
+const dayFormat=new Intl.DateTimeFormat('en-GB',{weekday:'short',timeZone:'Europe/Helsinki'});
+const today=()=>['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(dayFormat.format(new Date()));
+function hoursPanel({name,location,hours},selected){
+  const panel=document.createElement('div');
+  panel.className='hours';
+  const summary=document.createElement('div');
+  const update=()=>{
+    summary.textContent=hours.length===7?'Tänään normaalisti · '+hours[today()]:'Aukioloajat eivät ole tiedossa';
+    panel.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('today',i===today()));
+  };
+  panel.append(summary);
+  if(selected){
+    if(hours.length===7){
+      const detail=document.createElement('details');
+      detail.innerHTML='<summary>Viikon aukioloajat</summary><ul></ul>Pyhinä ja poikkeuspäivinä ajat voivat muuttua.';
+      hours.forEach((value,i)=>{
+        const li=document.createElement('li'), time=document.createElement('span');
+        time.textContent=value;
+        li.append(days[i],time);
+        detail.querySelector('ul').append(li);
+      });
+      panel.append(detail);
+    }
+    const check=document.createElement('a');
+    check.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' '+location.lat+','+location.lng);
+    check.textContent='Tarkista Google Mapsista →';
+    check.target='_blank';
+    check.rel='noopener noreferrer';
+    panel.append(check);
+  }
+  panel.updateDay=update;
+  update();
+  return panel;
+}
+function refreshDay(){document.querySelectorAll('.hours').forEach(panel=>panel.updateDay())}
+setInterval(refreshDay,60000);
+document.addEventListener('visibilitychange',refreshDay);
+
 function display(point,label) {
   generation++;
   origin=point;
   caption=label;
-  nearby=pharmacies.map(([name,y,x])=>{
+  nearby=pharmacies.map(([name,y,x,hours])=>{
     const location=L.latLng(y,x);
-    return {name, location, distance:map.distance(point,location)};
+    return {name, hours, location, distance:map.distance(point,location)};
   }).sort((a,b)=>a.distance-b.distance).slice(0,8);
   const far=nearby[0].distance>50000;
   statusLine.textContent=caption+' · '+(far?'Lähin Suomen aineiston osuma yli 50 km päässä':'Linnuntietä');
@@ -48,7 +87,7 @@ function select(index, fromMap=false, initial=false) {
       (distance/1000).toLocaleString('fi-FI',{maximumFractionDigits:1})+' km';
     button.append(number,name,dist);
     button.onclick=()=>select(i);
-    card.append(button);
+    card.append(button,hoursPanel(nearby[i],selected));
     results.append(card);
     if(selected){
       card.className='active';

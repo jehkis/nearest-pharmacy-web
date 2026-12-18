@@ -53,3 +53,10 @@ article{background:white}h1{margin-top:12px}#info{font-size:13px}
 .hours .today{color:#103e36;font-weight:750}
 .row{padding-bottom:6px}
 @media(max-width:400px){.active .hours{padding-left:6px}}
+.filter{display:flex;align-items:center;justify-content:space-between;font-weight:650;cursor:pointer;min-height:44px}
+.filter input{appearance:none;cursor:pointer;width:46px;height:26px;padding:3px;border:0;background:#72847f;margin:0}
+.filter input:checked{background:#09634e}
+.filter input:before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
+.filter input:checked:before{transform:translateX(20px)}
+#estimate{font-size:13px;color:#425f56}
+@media(min-width:781px) and (max-height:810px){section{overflow:auto;display:block}.results{overflow:visible}}

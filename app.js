@@ -44,23 +44,47 @@ function hoursPanel({name,location,hours},selected){
   update();
   return panel;
 }
-function refreshDay(){document.querySelectorAll('.hours').forEach(panel=>panel.updateDay())}
-setInterval(refreshDay,60000);
+const onlyOpen=$('#onlyOpen');
+onlyOpen.onchange=()=>renderSearch();
+function refreshDay(){
+  if(onlyOpen.checked) renderSearch(true);
+  document.querySelectorAll('.hours').forEach(panel=>panel.updateDay());
+}
+function tick(){
+  refreshDay();
+  setTimeout(tick,60050-Date.now()%60000);
+}
+setTimeout(tick,60050-Date.now()%60000);
 document.addEventListener('visibilitychange',refreshDay);
 
 function display(point,label) {
   generation++;
   origin=point;
   caption=label;
-  nearby=pharmacies.map(([name,y,x,hours])=>{
+  renderSearch();
+}
+
+function renderSearch(refresh=false){
+  const point=origin;
+  const now=finnishTime();
+  $('#estimate').hidden=!onlyOpen.checked;
+  const next=pharmacies.filter(p=>!onlyOpen.checked || scheduledOpen(p[3],now)).map(([name,y,x,hours])=>{
     const location=L.latLng(y,x);
     return {name, hours, location, distance:map.distance(point,location)};
   }).sort((a,b)=>a.distance-b.distance).slice(0,8);
+  if(refresh && next.length===nearby.length && next.every((p,i)=>p.hours===nearby[i].hours)) return;
+  nearby=next;
+  if(!nearby.length){
+    select(0,false,true);
+    map.setView(point,14);
+    statusLine.textContent=caption+' · Avoimia apteekkeja ei löytynyt. Poista rajaus nähdäksesi kaikki.';
+    return;
+  }
   const far=nearby[0].distance>50000;
   statusLine.textContent=caption+' · '+(far?'Lähin Suomen aineiston osuma yli 50 km päässä':'Linnuntietä');
   results.scrollTop=0;
   select(0,false,true);
-  map.fitBounds([point,...nearby.slice(0,5).map(p=>p.location)],{padding:[40,40],maxZoom:16,animate:false});
+  map.fitBounds([point,...nearby.slice(0,onlyOpen.checked?1:5).map(p=>p.location)],{padding:[40,40],maxZoom:16,animate:false});
 }
 
 function select(index, fromMap=false, initial=false) {
@@ -101,6 +125,7 @@ function select(index, fromMap=false, initial=false) {
     }
   });
   const active=$('.active');
+  if(!active) return;
   if(fromMap) active.scrollIntoView({block:'nearest'});
   else if(document.activeElement===document.body && index!==0) active.querySelector('button').focus({preventScroll:true});
   if(!initial) map.panTo(nearby[index].location,{animate:false});
